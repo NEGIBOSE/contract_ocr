@@ -1,0 +1,75 @@
+{% extends 'contracts/base.html' %}
+
+{% block title %}OCR結果編集 - {{ contract.name }}{% endblock %}
+
+{% block content %}
+<h2>OCR結果編集</h2>
+<p class="subtitle">{{ contract.name }}</p>
+
+<form method="post" class="edit-form">
+    {% csrf_token %}
+
+    <div class="form-group">
+        <label for="id_ocr_text">OCR結果</label>
+        {{ form.ocr_text }}
+        {% if form.ocr_text.errors %}
+        <div class="error">{{ form.ocr_text.errors.0 }}</div>
+        {% endif %}
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn">保存</button>
+        <a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-secondary">キャンセル</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .subtitle {
+        color: #666;
+        margin-bottom: 1.5rem;
+    }
+    .edit-form {
+        max-width: 800px;
+    }
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    .form-control {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        font-family: 'Consolas', 'Monaco', monospace;
+        line-height: 1.6;
+        resize: vertical;
+    }
+    .form-control:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+    }
+    .error {
+        color: #dc3545;
+        font-size: 0.85rem;
+        margin-top: 0.25rem;
+    }
+    .form-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+    }
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+</style>
+{% endblock %}

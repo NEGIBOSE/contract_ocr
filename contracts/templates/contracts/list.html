@@ -1,0 +1,121 @@
+{% extends 'contracts/base.html' %}
+
+{% block title %}契約書一覧 - 契約書管理システム{% endblock %}
+
+{% block content %}
+<h2>契約書一覧</h2>
+
+{% if contracts %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>契約書名</th>
+            <th>種別</th>
+            <th>OCR状態</th>
+            <th>登録日時</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for contract in contracts %}
+        <tr>
+            <td>
+                <a href="{% url 'contracts:detail' contract.pk %}">{{ contract.name }}</a>
+            </td>
+            <td>
+                <span class="file-type file-type-{{ contract.file_type }}">
+                    {{ contract.get_file_type_display }}
+                </span>
+            </td>
+            <td>
+                <span class="status status-{{ contract.ocr_status }}">
+                    {{ contract.get_ocr_status_display }}
+                </span>
+            </td>
+            <td>{{ contract.created_at|date:"Y/m/d H:i" }}</td>
+            <td>
+                <a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-sm">詳細</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="empty-message">登録された契約書はありません。</p>
+{% endif %}
+
+<div class="actions">
+    <a href="{% url 'contracts:upload' %}" class="btn">契約書を登録</a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 1.5rem;
+    }
+    .table th,
+    .table td {
+        padding: 0.75rem;
+        text-align: left;
+        border-bottom: 1px solid #ddd;
+    }
+    .table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+    .table tbody tr:hover {
+        background-color: #f5f5f5;
+    }
+    .file-type {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+    .file-type-pdf {
+        background-color: #e74c3c;
+        color: #fff;
+    }
+    .file-type-image {
+        background-color: #9b59b6;
+        color: #fff;
+    }
+    .status {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+    }
+    .status-pending {
+        background-color: #ffc107;
+        color: #000;
+    }
+    .status-processing {
+        background-color: #17a2b8;
+        color: #fff;
+    }
+    .status-completed {
+        background-color: #28a745;
+        color: #fff;
+    }
+    .status-failed {
+        background-color: #dc3545;
+        color: #fff;
+    }
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.85rem;
+    }
+    .empty-message {
+        color: #666;
+        padding: 2rem;
+        text-align: center;
+    }
+    .actions {
+        margin-top: 1rem;
+    }
+</style>
+{% endblock %}

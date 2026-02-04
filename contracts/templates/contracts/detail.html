@@ -1,0 +1,242 @@
+{% extends 'contracts/base.html' %}
+
+{% block title %}{{ contract.name }} - 契約書管理システム{% endblock %}
+
+{% block content %}
+<h2>{{ contract.name }}</h2>
+
+<div class="contract-info">
+    <dl>
+        <dt>登録日時</dt>
+        <dd>{{ contract.created_at|date:"Y年m月d日 H:i" }}</dd>
+
+        <dt>ファイル種別</dt>
+        <dd>{{ contract.get_file_type_display }}</dd>
+
+        <dt>OCR状態</dt>
+        <dd>
+            <span class="status status-{{ contract.ocr_status }}">
+                {{ contract.get_ocr_status_display }}
+            </span>
+        </dd>
+    </dl>
+</div>
+
+<div class="contract-actions">
+    {% if contract.ocr_status == 'pending' or contract.ocr_status == 'failed' %}
+    <button id="run-ocr-btn" class="btn" data-url="{% url 'contracts:run_ocr' contract.pk %}">
+        OCR実行
+    </button>
+    {% endif %}
+    <a href="{{ contract.file.url }}" target="_blank" class="btn btn-secondary">ファイルを開く</a>
+    <a href="{% url 'contracts:delete' contract.pk %}" class="btn btn-danger">削除</a>
+</div>
+
+<div class="content-section">
+    <h3>プレビュー</h3>
+    <div class="file-preview">
+        {% if contract.is_pdf %}
+        <iframe src="{{ contract.file.url }}" width="100%" height="600px"></iframe>
+        {% else %}
+        <img src="{{ contract.file.url }}" alt="{{ contract.name }}">
+        {% endif %}
+    </div>
+</div>
+
+<div class="content-section">
+    <div class="section-header">
+        <h3>OCR結果</h3>
+        {% if contract.ocr_text %}
+        <a href="{% url 'contracts:edit_ocr' contract.pk %}" class="btn btn-small">編集</a>
+        {% endif %}
+    </div>
+    <div class="ocr-result">
+        {% if contract.ocr_text %}
+        <pre>{{ contract.ocr_text }}</pre>
+        {% else %}
+        <p class="empty-message">
+            {% if contract.ocr_status == 'pending' %}
+            OCRが未実行です。「OCR実行」ボタンを押してテキストを抽出してください。
+            {% elif contract.ocr_status == 'processing' %}
+            OCR処理中です...
+            {% elif contract.ocr_status == 'failed' %}
+            OCR処理に失敗しました。再度お試しください。
+            {% endif %}
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="back-link">
+    <a href="{% url 'contracts:list' %}">← 一覧に戻る</a>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .contract-info {
+        background-color: #f8f9fa;
+        padding: 1rem;
+        border-radius: 4px;
+        margin-bottom: 1.5rem;
+    }
+    .contract-info dl {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 0.5rem;
+        margin: 0;
+    }
+    .contract-info dt {
+        font-weight: 600;
+        color: #666;
+    }
+    .contract-info dd {
+        margin: 0;
+    }
+    .status {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.85rem;
+    }
+    .status-pending {
+        background-color: #ffc107;
+        color: #000;
+    }
+    .status-processing {
+        background-color: #17a2b8;
+        color: #fff;
+    }
+    .status-completed {
+        background-color: #28a745;
+        color: #fff;
+    }
+    .status-failed {
+        background-color: #dc3545;
+        color: #fff;
+    }
+    .contract-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+    }
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+    .content-section {
+        margin-bottom: 2rem;
+    }
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #3498db;
+    }
+    .section-header h3 {
+        margin: 0;
+    }
+    .btn-small {
+        padding: 0.25rem 0.75rem;
+        font-size: 0.85rem;
+    }
+    .content-section h3 {
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #3498db;
+    }
+    .file-preview {
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        overflow: hidden;
+        background-color: #f0f0f0;
+        text-align: center;
+    }
+    .file-preview iframe {
+        border: none;
+        display: block;
+    }
+    .file-preview img {
+        max-width: 100%;
+        max-height: 600px;
+        display: block;
+        margin: 0 auto;
+    }
+    .ocr-result {
+        background-color: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 1rem;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    .ocr-result pre {
+        margin: 0;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-family: 'Consolas', 'Monaco', monospace;
+        font-size: 0.9rem;
+        line-height: 1.6;
+    }
+    .empty-message {
+        color: #666;
+        margin: 0;
+    }
+    .back-link {
+        margin-top: 2rem;
+    }
+    .back-link a {
+        color: #3498db;
+        text-decoration: none;
+    }
+    .back-link a:hover {
+        text-decoration: underline;
+    }
+    #run-ocr-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ocrBtn = document.getElementById('run-ocr-btn');
+    if (ocrBtn) {
+        ocrBtn.addEventListener('click', function() {
+            const url = this.dataset.url;
+            this.disabled = true;
+            this.textContent = 'OCR処理中...';
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('エラー: ' + data.error);
+                    this.disabled = false;
+                    this.textContent = 'OCR実行';
+                }
+            })
+            .catch(error => {
+                alert('通信エラーが発生しました');
+                this.disabled = false;
+                this.textContent = 'OCR実行';
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

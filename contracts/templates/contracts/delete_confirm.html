@@ -1,0 +1,52 @@
+{% extends 'contracts/base.html' %}
+
+{% block title %}削除確認 - 契約書管理システム{% endblock %}
+
+{% block content %}
+<h2>削除確認</h2>
+
+<div class="confirm-message">
+    <p>以下の契約書を削除しますか？</p>
+    <p class="contract-name">{{ contract.name }}</p>
+    <p class="warning">この操作は取り消せません。PDFファイルも削除されます。</p>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <div class="form-actions">
+        <button type="submit" class="btn btn-danger">削除する</button>
+        <a href="{% url 'contracts:detail' contract.pk %}" class="btn btn-secondary">キャンセル</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .confirm-message {
+        background-color: #fff3cd;
+        border: 1px solid #ffc107;
+        border-radius: 4px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .contract-name {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 1rem 0;
+    }
+    .warning {
+        color: #856404;
+        font-size: 0.9rem;
+    }
+    .form-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+    .btn-secondary {
+        background-color: #6c757d;
+    }
+    .btn-secondary:hover {
+        background-color: #5a6268;
+    }
+</style>
+{% endblock %}
