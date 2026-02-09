@@ -2,7 +2,12 @@ import os
 from django import forms
 from .models import Contract
 
-ALLOWED_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.bmp', '.tiff', '.tif']
+ALLOWED_EXTENSIONS = [
+    '.pdf',
+    '.png',
+    '.jpg',
+    '.jpeg',
+]
 
 
 class ContractUploadForm(forms.ModelForm):
@@ -18,7 +23,15 @@ class ContractUploadForm(forms.ModelForm):
             }),
             'file': forms.FileInput(attrs={
                 'class': 'form-control',
-                'accept': 'application/pdf,image/*'
+                'accept': (
+                    'application/pdf,'
+                    'image/png,'
+                    'image/jpeg,'
+                    '.pdf,'
+                    '.png,'
+                    '.jpg,'
+                    '.jpeg'
+                )
             }),
         }
 
@@ -27,9 +40,7 @@ class ContractUploadForm(forms.ModelForm):
         if file:
             ext = os.path.splitext(file.name)[1].lower()
             if ext not in ALLOWED_EXTENSIONS:
-                raise forms.ValidationError(
-                    f'対応形式: PDF, PNG, JPG, GIF, BMP, TIFF'
-                )
+                raise forms.ValidationError('対応形式: PDF, PNG, JPG')
             if file.size > 10 * 1024 * 1024:  # 10MB
                 raise forms.ValidationError('ファイルサイズは10MB以下にしてください。')
         return file

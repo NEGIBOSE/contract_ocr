@@ -6,6 +6,7 @@
 
 - 契約書ファイル（PDF/画像）のアップロード・管理
 - OCRによるテキスト抽出
+- OCR結果の編集・保存
 - ファイルプレビュー表示
 - 契約書一覧・詳細表示
 
@@ -69,9 +70,10 @@ python manage.py createsuperuser
 ## 使い方
 
 1. ブラウザで http://127.0.0.1:8000/ にアクセス
-2. 「契約書を登録」から PDF または画像ファイルをアップロード
+2. 「契約書登録」から PDF または画像ファイルをアップロード
 3. 詳細画面で「OCR実行」ボタンをクリック
 4. 抽出されたテキストを確認
+5. 必要に応じて「編集」ボタンからOCR結果を修正
 
 ## 画面一覧
 
@@ -80,6 +82,7 @@ python manage.py createsuperuser
 | `/` | 契約書一覧 |
 | `/contracts/upload/` | 契約書登録 |
 | `/contracts/<id>/` | 契約書詳細 |
+| `/contracts/<id>/edit/` | OCR結果編集 |
 | `/admin/` | 管理画面 |
 
 ## ディレクトリ構成
@@ -112,6 +115,7 @@ contract_ocr/
 │           ├── list.html
 │           ├── detail.html
 │           ├── upload.html
+│           ├── edit_ocr.html
 │           └── delete_confirm.html
 └── media/
     └── contracts/

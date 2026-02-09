@@ -13,7 +13,15 @@ SECRET_KEY = 'django-insecure-change-this-in-production'
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'vinelike-janelle-lusty.ngrok-free.dev',
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://vinelike-janelle-lusty.ngrok-free.dev',
+]
 
 # Application definition
 INSTALLED_APPS = [
@@ -100,4 +108,4 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Tesseract OCR settings
-TESSERACT_CMD = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+TESSERACT_CMD = '/opt/homebrew/bin/tesseract'
